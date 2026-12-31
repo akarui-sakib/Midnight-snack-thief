@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>The Midnight Snack Thief</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #171731;
+        color: #fff4d9;
+        font:
+          600 16px/1.45 system-ui,
+          sans-serif;
+        user-select: none;
+        overflow: hidden;
+      }
+      canvas {
+        display: block;
+        touch-action: none;
+      }
+      #ui,
+      #hud {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+      }
+      #ui:not(:empty) {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: auto;
+        background: #12102b99;
+      }
+      #ui.home:not(:empty) {
+        justify-content: flex-start;
+        background: linear-gradient(
+          90deg,
+          #10112afc,
+          #141431b0 17%, #14143133 35%,
+          transparent 68%
+        );
+      }
+      main {
+        margin-left: 7vw;
+        width: min(45vw, 490px);
+      }
+      h1,
+      h2 {
+        font-weight: 1000;
+        line-height: 0.94;
+        letter-spacing: -0.055em;
+        margin: 0.25em 0 0.46em;
+      }
+      h1 {
+        font-size: min(6.35vw, 10.6vh, 88px);
+        text-shadow:
+          0 0.065em #752d3e,
+          0 0.13em #130f27;
+        transform: rotate(-3deg);
+        font-style: italic;
+      }
+      h1 span,
+      b {
+        color: #ffca5f;
+      }
+      h2 {
+        font-size: clamp(26px, 4vw, 46px);
+      }
+      small {
+        font-size: 12px;
+        letter-spacing: 0.19em;
+        text-transform: uppercase;
+        font-weight: 850;
+        color: #82efdf;
+      }
+      button {
+        font: inherit;
+        font-weight: 780;
+        color: inherit;
+        background: #363454eb;
+        border: 1px solid #ffffff2b;
+        border-bottom: 4px solid #15112a;
+        border-radius: 15px;
+        cursor: pointer;
+        padding: 0.65em 1em;
+        transition:
+          transform 0.16s,
+          background 0.16s;
+      }
+      button:hover,
+      button:focus-visible {
+        background: #60588a;
+        transform: translateY(-2px);
+      }
+      button.primary {
+        background: #ffca5f;
+        border-color: #be6734;
+        color: #30213c;
+      }
+      button.primary:hover {
+        background: #ffe6a6;
+      }
+      .grid {
+        display: grid;
+        gap: 8px;
+        grid-template-columns: 1fr 1fr;
+        font-size: clamp(13px, 2.3vh, 18px);
+        max-width: 382px;
+      }
+      .grid .primary {
+        grid-column: span 2;
+        font-size: 1.17em;
+      }
+      section,
+      .chip {
+        background: #1a1936eb;
+        border: 1px solid #ffffff26;
+        border-radius: 22px;
+        padding: 24px;
+        box-shadow: 0 12px 30px #12112c33;
+      }
+      section {
+        width: min(92vw, 470px);
+        max-height: 94vh;
+        overflow: auto;
+      }
+      section button {
+        display: block;
+        width: 100%;
+        margin-top: 7px;
+      }
+      label,
+      .line {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 10px 0;
+        gap: 12px;
+      }
+      input {
+        accent-color: #ffbf54;
+        width: 50%;
+      }
+      .chip {
+        position: absolute;
+        padding: 12px 19px;
+        border-radius: 16px;
+      }
+      #task {
+        top: 18px;
+        left: 20px;
+        max-width: 56vw;
+      }
+      #meter {
+        right: 20px;
+        top: 18px;
+        text-align: right;
+      }
+      #tips,
+      #action,
+      #note {
+        left: 50%;
+        transform: translateX(-50%);
+        text-align: center;
+        width: max-content;
+        max-width: 94vw;
+      }
+      #tips {
+        bottom: 15px;
+        font-size: 14px;
+      }
+      #action {
+        bottom: 78px;
+        background: #ffce6a;
+        color: #211632;
+        font-weight: 850;
+      }
+      #note {
+        top: 25%;
+        color: #fff2b9;
+      }
+      .chip:empty {
+        display: none;
+      }
+      meter {
+        width: 85px;
+        accent-color: gold;
+      }
+      #ui.end {
+        justify-content: flex-start;
+        padding-left: 4vw;
+        background: linear-gradient(90deg, #16102aaa, transparent);
+      }
+      .end section {
+        width: min(42vw, 420px);
+      }
+      @media (max-height: 480px) {
+        main {
+          font-size: 12px;
+        }
+        .grid {
+          gap: 3px;
+        }
+        button {
+          padding: 0.32em;
+        }
+        .chip {
+          padding: 6px 11px;
+          font-size: 13px;
+        }
+      }
+      body,
+      button,
+      input,
+      small,
+      label {
+        font-family: Quicksand, sans-serif;
+        font-weight: 700;
+      }
+      h1,
+      h2 {
+        font-family: Fredoka, sans-serif;
+        font-weight: 700;
+      }
+      h1 {
+        font-style: normal;
+        letter-spacing: -0.028em;
+        line-height: 1.04;
+        font-size: min(6vw, 10vh, 91px);
+        transform: rotate(-1.7deg);
+        -webkit-text-stroke: 0.035em #301b32;
+        paint-order: stroke fill;
+        text-shadow:
+          0 0.022em #fff7cb,
+          0 0.075em #a55258,
+          0 0.115em #21132d;
+      }
+      h1 span {
+        text-shadow:
+          0 0.022em #ffe698,
+          0 0.075em #9c493a,
+          0 0.115em #21132d;
+      }
+      #touch {
+        display: none;
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        touch-action: none;
+      }
+      .mobile #hud:not([hidden]) ~ #touch {
+        display: block;
+      }
+      #touch > * {
+        pointer-events: auto;
+        position: absolute;
+        touch-action: none;
+      }
+      #pad {
+        width: clamp(108px, 20vw, 148px);
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: #17142a66;
+        border: 2px solid #ffefd579;
+        bottom: max(24px, env(safe-area-inset-bottom));
+        left: max(21px, env(safe-area-inset-left));
+        display: grid;
+        place-items: center;
+      }
+      #pad div {
+        width: 40%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: #ffe2abcc;
+        box-shadow: 0 3px 10px #15062555;
+      }
+      #moves,
+      #tools {
+        display: grid;
+        gap: 6px;
+        right: max(16px, env(safe-area-inset-right));
+      }
+      #tools {
+        top: 94px;
+        grid-template-columns: 1fr 1fr;
+      }
+      #moves {
+        bottom: max(21px, env(safe-area-inset-bottom));
+        grid-template-columns: repeat(3, 1fr);
+      }
+      #touch button {
+        padding: 0;
+        width: clamp(49px, 8vw, 62px);
+        height: clamp(46px, 8vw, 61px);
+        border-radius: 45%;
+        font-size: 13px;
+        touch-action: none;
+        background: #17152cc9;
+        border: 1px solid #ffeed686;
+        transform: none;
+      }
+      #tools button {
+        width: 44px;
+        height: 36px;
+        border-radius: 13px;
+      }
+      #touch #KeyE,
+      #touch button.on,
+      #touch button:active {
+        background: #ffcc66;
+        color: #28182e;
+      }
+      #KeyE {
+        grid-column: 3;
+        grid-row: 2;
+      }
+      #Space {
+        grid-column: 2;
+        grid-row: 2;
+      }
+      .mobile #tips {
+        display: none;
+      }
+      .mobile #action {
+        bottom: 22px;
+        font-size: 13px;
+        max-width: 38vw;
+      }
+      .mobile #task,
+      .mobile #meter {
+        top: 9px;
+        padding: 7px 11px;
+        font-size: 12px;
+      }
+      .mobile #task {
+        left: max(10px, env(safe-area-inset-left));
+      }
+      .mobile #task small {
+        font-size: 10px;
+        letter-spacing: 0.05em;
+      }
+      .mobile #meter {
+        right: max(10px, env(safe-area-inset-right));
+      }
+      .mobile meter {
+        width: 49px;
+      }
+      .mobile #note {
+        font-size: 13px;
+        padding: 7px 11px;
+        top: 24%;
+      }
+      .mobile section {
+        max-height: 91dvh;
+        overscroll-behavior: contain;
+      }
+      @media (max-height: 440px) {
+        #pad {
+          width: 110px;
+        }
+        #touch button {
+          height: 45px;
+          width: 49px;
+        }
+        #tools {
+          top: 81px;
+        }
+        .mobile #note {
+          top: 26%;
+        }
+        .grid button {
+          min-height: 36px;
+        }
+      }
+      @media (max-aspect-ratio: 4/5) {
+        #ui.home:not(:empty) {
+          justify-content: center;
+          align-items: end;
+          background: linear-gradient(
+            0deg,
+            #100d28 0%,
+            #161432cb 29%,
+            transparent 62%
+          );
+        }
+        main {
+          width: min(89vw, 390px);
+          margin: 0 0 max(23px, env(safe-area-inset-bottom));
+          text-align: center;
+        }
+        main > small {
+          display: block;
+          font-size: 10px;
+        }
+        h1 {
+          font-size: min(12vw, 6.6vh);
+          margin: 0.16em 0 0.3em;
+        }
+        .grid {
+          margin: auto;
+          font-size: 15px;
+        }
+        #ui.end {
+          align-items: flex-end;
+          padding: 12px;
+          justify-content: center;
+        }
+        .end section {
+          width: 100%;
+          max-height: 48dvh;
+          padding: 15px;
+        }
+        .mobile #action {
+          bottom: 168px;
+          max-width: 85vw;
+        }
+        .mobile #task {
+          max-width: 49vw;
+        }
+        .mobile #note {
+          top: 19%;
+        }
+        #moves {
+          gap: 5px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="hud" hidden>
+      <div class="chip" id="task"></div>
+      <div class="chip" id="meter"></div>
+      <div class="chip" id="note"></div>
+      <div class="chip" id="action"></div>
+      <div class="chip" id="tips"></div>
+    </div>
+    <div id="ui"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

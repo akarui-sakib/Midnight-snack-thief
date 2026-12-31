@@ -1,0 +1,5 @@
+node_modules/
+dist/
+project/Midnight-Snack-Thief.html
+__pycache__/
+.DS_Store

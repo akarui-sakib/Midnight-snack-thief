@@ -1,0 +1,15 @@
+from playwright.sync_api import sync_playwright
+pw=sync_playwright().start()
+b=pw.chromium.launch(executable_path=__import__('os').environ.get('CHROMIUM'),args=['--no-sandbox','--enable-unsafe-swiftshader'])
+p=b.new_page(viewport={'width':900,'height':550})
+p.on('console',lambda x:print(x.text[:250]))
+p.on('pageerror',lambda x:print('ERROR',x))
+import pathlib
+p.context.set_offline(True)
+p.goto(pathlib.Path('Midnight-Snack-Thief.html').resolve().as_uri())
+p.wait_for_timeout(600)
+print(p.evaluate("document.body.innerText"))
+p.evaluate("document.querySelector('button').click()")
+p.wait_for_timeout(700)
+print(p.evaluate("document.body.innerText"))
+assert 'Open the bedroom door' in p.inner_text('body')
